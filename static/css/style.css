@@ -1517,3 +1517,13 @@ footer {
     color: #c49aff;
     text-decoration: underline;
 }
+
+footer a {
+    color: #b9a5ff;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+footer a:hover {
+    color: #ffffff;
+}
