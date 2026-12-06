@@ -1,0 +1,222 @@
+{% extends 'blog/base.html' %}
+{% load static %}
+
+{% block title %}GameVibe - мир видеоигр{% endblock %}
+
+{% block content %}
+
+<!-- главный баннер -->
+<section class="hero">
+
+    <img src="{% static 'gamevibe-banner.png' %}" alt="Неоновый игровой город ночью">
+
+    <div class="hero-content">
+
+        <h1>Погрузись в мир игровых впечатлений</h1>
+
+        <p>
+            Открывай необычные игровые миры, находи новые любимые
+            проекты и делись впечатлениями с другими игроками.
+        </p>
+
+        <a href="#articles" class="hero-button">
+            Исследовать GameVibe
+        </a>
+
+    </div>
+</section>
+
+<!-- поиск -->
+<section class="section">
+
+    <div class="section-heading">
+        <h2>Найди свою следующую игру</h2>
+        <p>Ищи интересные публикации, обзоры и игровые подборки.</p>
+    </div>
+
+    <form method="get" class="search-form">
+
+        <input type="text" name="q" placeholder="Название игры или статьи..." value="{{ search_query }}">
+
+        <button type="submit">Найти</button>
+
+    </form>
+
+</section>
+
+<!-- категории -->
+<section class="section" id="categories">
+
+    <div class="section-heading">
+        <h2>Игровые направления</h2>
+        <p>Выбирай интересующую категорию и открывай новые публикации.</p>
+    </div>
+
+    <div class="categories">
+
+        <a href="{% url 'home' %}">Все статьи</a>
+
+        {% for category in categories %}
+        <a href="{% url 'home' %}?category={{ category|urlencode }}">
+            {{ category }}
+        </a>
+        {% endfor %}
+
+    </div>
+
+</section>
+
+<!-- публикации -->
+<section class="section" id="articles">
+
+    <div class="section-heading">
+        <h2>Последние публикации</h2>
+        <p>Свежие материалы из мира видеоигр.</p>
+    </div>
+
+    <div class="articles">
+
+        {% for article in articles %}
+
+        <article class="card">
+
+            {% if article.image %}
+            <img src="{{ article.image.url }}" alt="{{ article.title }}" class="card-image">
+            {% else %}
+            <div class="card-placeholder">✦</div>
+            {% endif %}
+
+            <div class="card-content">
+
+                <div class="card-category">
+                    {{ article.category }}
+                </div>
+
+                <h3>
+                    <a href="{% url 'article_detail' article.pk %}">
+                        {{ article.title }}
+                    </a>
+                </h3>
+
+                <p class="card-description">
+                    {{ article.description|default:article.content|striptags|truncatewords:22 }}
+                </p>
+
+                <p class="card-date">
+                    {{ article.created_at|date:"d.m.Y" }}
+                </p>
+
+                <a href="{% url 'article_detail' article.pk %}" class="read-more">
+                    Читать далее
+                </a>
+
+            </div>
+
+        </article>
+
+        {% empty %}
+
+        <div class="empty-message">
+            Пока публикаций нет. Скоро здесь появятся новые материалы.
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+<!-- плюсы сайта -->
+<section class="section">
+
+    <div class="section-heading">
+        <h2>Всё для любителей видеоигр</h2>
+        <p>Находи интересное, сохраняй понравившееся и делись впечатлениями.</p>
+    </div>
+
+    <div class="features">
+
+        <div class="feature">
+            <div class="feature-icon">✧</div>
+
+            <h3>Новые открытия</h3>
+
+            <p>
+                Находи интересные игры, необычные игровые миры
+                и проекты, о которых раньше не знал.
+            </p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">▣</div>
+
+            <h3>Полезные публикации</h3>
+
+            <p>
+                Читай обзоры, подборки и материалы,
+                которые помогают выбрать следующую игру.
+            </p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">♡</div>
+
+            <h3>Личная коллекция</h3>
+
+            <p>
+                Сохраняй понравившиеся публикации
+                и возвращайся к ним в любое время.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- о проекте -->
+<section class="section" id="about">
+
+    <div class="atmosphere">
+
+        <h2>Найди игру под своё настроение</h2>
+
+        <p>
+            GameVibe - игровое сообщество для тех, кто ценит
+            атмосферу, интересные истории и виртуальные миры.
+            Здесь встречаются игровые обзоры, подборки и впечатления
+            от проектов разных жанров.
+            Исследуй публикации, сохраняй любимые материалы
+            и открывай для себя что-то новое.
+        </p>
+
+    </div>
+
+</section>
+
+<!-- приглашение -->
+<section class="join-block">
+
+    <h2>Стань частью GameVibe</h2>
+
+    <p>
+        Создай аккаунт, сохраняй любимые статьи
+        и делись собственными игровыми впечатлениями.
+    </p>
+
+    {% if not user.is_authenticated %}
+
+    <a href="{% url 'register' %}" class="hero-button">
+        Присоединиться
+    </a>
+
+    {% else %}
+
+    <a href="{% url 'home' %}#articles" class="hero-button">
+        Читать публикации
+    </a>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

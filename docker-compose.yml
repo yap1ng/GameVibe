@@ -1,0 +1,12 @@
+services:
+  web:
+    build: .
+    container_name: gamevibe
+    ports:
+      - "8000:8000"
+    volumes:
+      - gamevibe_data:/app/data
+      - ./media:/app/media
+
+volumes:
+  gamevibe_data:

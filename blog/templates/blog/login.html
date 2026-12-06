@@ -1,0 +1,74 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}Вход - GameVibe{% endblock %}
+
+{% block content %}
+
+<section class="section">
+
+    <div class="login-container">
+
+        <div class="login-logo">GameVibe</div>
+
+        <h1>С возвращением!</h1>
+
+        <p class="login-subtitle">
+            Войди в аккаунт, чтобы общаться и сохранять любимые игры.
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="login-errors">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            <div class="form-field">
+                <label for="{{ form.username.id_for_label }}">
+                    Имя пользователя
+                </label>
+
+                {{ form.username }}
+
+                {% for error in form.username.errors %}
+                <p class="form-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-field">
+                <label for="{{ form.password.id_for_label }}">
+                    Пароль
+                </label>
+
+                {{ form.password }}
+
+                {% for error in form.password.errors %}
+                <p class="form-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <button class="login-button" type="submit">
+                Войти в аккаунт
+            </button>
+        </form>
+
+        <div class="login-links">
+
+            <p>
+                Нет аккаунта?
+                <a href="{% url 'register' %}">Зарегистрироваться</a>
+            </p>
+
+            <a class="login-back" href="{% url 'home' %}">
+                ← Вернуться на главную
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

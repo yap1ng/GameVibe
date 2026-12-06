@@ -1,0 +1,120 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}Регистрация - GameVibe{% endblock %}
+
+{% block content %}
+
+<section class="section">
+
+    <div class="register-container">
+
+        <div class="register-logo">GameVibe</div>
+
+        <h1>Присоединяйся!</h1>
+
+        <p class="register-subtitle">
+            Создай аккаунт, чтобы сохранять любимые игры,
+            ставить лайки и обсуждать впечатления.
+        </p>
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="register-message">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="register-errors">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            <div class="form-field">
+
+                <label for="{{ form.username.id_for_label }}">
+                    Имя пользователя
+                </label>
+
+                {{ form.username }}
+
+                {% if form.username.help_text %}
+                <div class="register-help">
+                    {{ form.username.help_text }}
+                </div>
+                {% endif %}
+
+                {% for error in form.username.errors %}
+                <p class="form-error">{{ error }}</p>
+                {% endfor %}
+
+            </div>
+
+            <div class="form-field">
+
+                <label for="{{ form.password1.id_for_label }}">
+                    Пароль
+                </label>
+
+                {{ form.password1 }}
+
+                {% if form.password1.help_text %}
+                <div class="register-help">
+                    {{ form.password1.help_text }}
+                </div>
+                {% endif %}
+
+                {% for error in form.password1.errors %}
+                <p class="form-error">{{ error }}</p>
+                {% endfor %}
+
+            </div>
+
+            <div class="form-field">
+
+                <label for="{{ form.password2.id_for_label }}">
+                    Подтверждение пароля
+                </label>
+
+                {{ form.password2 }}
+
+                {% if form.password2.help_text %}
+                <div class="register-help">
+                    {{ form.password2.help_text }}
+                </div>
+                {% endif %}
+
+                {% for error in form.password2.errors %}
+                <p class="form-error">{{ error }}</p>
+                {% endfor %}
+
+            </div>
+
+            <button class="register-button" type="submit">
+                Создать аккаунт
+            </button>
+
+        </form>
+
+        <div class="register-links">
+
+            <p>
+                Уже есть аккаунт?
+                <a href="{% url 'login' %}">Войти</a>
+            </p>
+
+            <a href="{% url 'home' %}">
+                ← Вернуться на главную
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

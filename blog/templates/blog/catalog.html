@@ -1,0 +1,103 @@
+
+{% extends 'blog/base.html' %}
+
+{% block title %}Каталог публикаций - GameVibe{% endblock %}
+
+{% block content %}
+
+<section class="section">
+
+    <!-- заголовок -->
+    <div class="section-heading">
+        <h2>Каталог публикаций</h2>
+        <p>Исследуй игровые обзоры, впечатления и интересные материалы.</p>
+    </div>
+
+    <!-- поиск -->
+    <form method="get" class="search-form">
+
+        <input
+            type="text"
+            name="q"
+            value="{{ search_query }}"
+            placeholder="Поиск по публикациям..."
+        >
+
+        <button type="submit">Найти</button>
+
+    </form>
+
+    <!-- категории -->
+    <div class="categories">
+
+        <a href="{% url 'catalog' %}">Все публикации</a>
+
+        {% for category in categories %}
+        <a href="{% url 'catalog' %}?category={{ category|urlencode }}">
+            {{ category }}
+        </a>
+        {% endfor %}
+
+    </div>
+
+    <!-- публикации -->
+    <div class="articles">
+
+        {% for article in articles %}
+
+        <article class="card">
+
+            {% if article.image %}
+            <img
+                src="{{ article.image.url }}"
+                alt="{{ article.title }}"
+                class="card-image"
+            >
+            {% else %}
+            <div class="card-placeholder">✦</div>
+            {% endif %}
+
+            <div class="card-content">
+
+                <div class="card-category">
+                    {{ article.category }}
+                </div>
+
+                <h3>
+                    <a href="{% url 'article_detail' article.pk %}">
+                        {{ article.title }}
+                    </a>
+                </h3>
+
+                <p class="card-description">
+                    {{ article.description|default:article.content|striptags|truncatewords:25 }}
+                </p>
+
+                <p class="card-date">
+                    {{ article.created_at|date:"d.m.Y" }}
+                </p>
+
+                <a
+                    class="read-more"
+                    href="{% url 'article_detail' article.pk %}"
+                >
+                    Читать далее →
+                </a>
+
+            </div>
+
+        </article>
+
+        {% empty %}
+
+        <div class="empty-message">
+            По вашему запросу ничего не найдено.
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

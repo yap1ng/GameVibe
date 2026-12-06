@@ -1,0 +1,66 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}Избранное - GameVibe{% endblock %}
+
+{% block content %}
+
+<section class="section">
+
+    <div class="section-heading">
+        <h2>Избранное</h2>
+        <p>Здесь собраны публикации, которые ты сохранил.</p>
+    </div>
+
+    <div class="saved-articles">
+
+        {% for article in articles %}
+
+        <article class="saved-article">
+
+            {% if article.image %}
+            <img src="{{ article.image.url }}" alt="{{ article.title }}" class="saved-article-image">
+            {% endif %}
+
+            <div class="saved-article-content">
+
+                <div class="card-category">
+                    {{ article.category }}
+                </div>
+
+                <h2>
+                    <a href="{% url 'article_detail' article.id %}">
+                        {{ article.title }}
+                    </a>
+                </h2>
+
+                {% if article.description %}
+                <p>{{ article.description }}</p>
+                {% endif %}
+
+                <p class="card-date">
+                    {{ article.created_at|date:"d.m.Y" }}
+                </p>
+
+                <a href="{% url 'article_detail' article.id %}" class="read-more">
+                    Читать далее
+                </a>
+
+            </div>
+
+        </article>
+
+        {% empty %}
+
+        <div class="empty-message">
+            В избранном пока нет статей.
+            Перейди в каталог и сохрани понравившиеся публикации.
+            <a href="{% url 'catalog' %}">Открыть каталог</a>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

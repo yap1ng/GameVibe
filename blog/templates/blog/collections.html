@@ -1,0 +1,46 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}Подборки-GameVibe{% endblock %}
+
+{% block content %}
+
+<section class="section">
+
+    <!-- заголовок -->
+    <div class="section-heading">
+        <h2>Игровые подборки</h2>
+        <p>Выбирай направление и находи публикации по своим интересам.</p>
+    </div>
+
+    <!-- категории -->
+    <div class="collections-grid">
+
+        {% for category in categories %}
+
+        <div class="collection-item">
+
+            <h2>{{ category }}</h2>
+
+            <p>
+                Публикации и материалы этой категории.
+            </p>
+
+            <a href="{% url 'catalog' %}?category={{ category|urlencode }}">
+                Смотреть публикации
+            </a>
+
+        </div>
+
+        {% empty %}
+
+        <div class="empty-message">
+            Подборки появятся после добавления публикаций с категориями.
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

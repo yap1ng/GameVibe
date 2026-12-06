@@ -1,0 +1,111 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}{{ page_title }} - GameVibe{% endblock %}
+
+{% block content %}
+
+<section class="section">
+    <div class="form-container">
+
+        <a href="{% url 'home' %}" class="form-back">
+            ← Вернуться на главную
+        </a>
+
+        <h1>{{ page_title }}</h1>
+
+        <p class="form-intro">
+            Поделись игрой, историей или атмосферой,
+            которая тебе запомнилась.
+        </p>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {% for field in form %}
+            <div class="form-field">
+
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {% if field.name == "image" %}
+
+                {% if field.value %}
+                <div class="current-image">
+                    <p>Текущая обложка:</p>
+                    <img src="{{ field.value.url }}" alt="Обложка статьи">
+                </div>
+                {% endif %}
+
+                <div class="image-upload">
+                    {{ field }}
+                </div>
+
+                {% else %}
+                {{ field }}
+                {% endif %}
+
+                {% if field.help_text %}
+                <small class="form-help">{{ field.help_text }}</small>
+                {% endif %}
+
+                {% for error in field.errors %}
+                <p class="form-error">{{ error }}</p>
+                {% endfor %}
+
+            </div>
+            {% endfor %}
+
+            {% if form.non_field_errors %}
+            <div class="form-error">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            <div class="form-buttons">
+                <button type="submit">{{ button_text }}</button>
+
+                <a class="form-cancel" href="{% url 'home' %}">
+                    Отмена
+                </a>
+            </div>
+
+        </form>
+    </div>
+</section>
+
+{% endblock %}
+
+
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/tinymce@7/tinymce.min.js"></script>
+
+<script>
+    tinymce.init({
+        selector: '#id_content',
+        license_key: 'gpl',
+        height: 500,
+        menubar: true,
+        language: 'ru',
+        plugins: 'lists link image table code wordcount',
+        toolbar: 'undo redo | blocks | bold italic underline | forecolor backcolor | alignleft aligncenter alignright | bullist numlist | link image table | removeformat | code',
+        content_style: `
+            body {
+                font-family: Arial, sans-serif;
+                font-size: 15px;
+                line-height: 1.7;
+                color: #333;
+                padding: 10px;
+            }
+            h1, h2, h3 {
+                margin-top: 20px;
+                margin-bottom: 12px;
+            }
+            p {
+                margin-bottom: 14px;
+            }
+        `
+    });
+</script>
+{% endblock %}

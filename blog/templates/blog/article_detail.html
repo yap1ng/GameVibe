@@ -1,0 +1,173 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}{{ article.title }} - GameVibe{% endblock %}
+
+{% block content %}
+
+<section class="section article-page">
+
+    <!-- сообщения -->
+    {% if messages %}
+    {% for message in messages %}
+    <p class="message">{{ message }}</p>
+    {% endfor %}
+    {% endif %}
+
+    <!-- заголовок статьи -->
+    <div class="section-heading">
+        <p class="card-category">{{ article.category }}</p>
+
+        <h1>{{ article.title }}</h1>
+
+        <p class="card-date">
+            Автор: {{ article.author|default:"Неизвестен" }}
+            - {{ article.created_at|date:"d.m.Y" }}
+        </p>
+    </div>
+
+    <!-- обложка -->
+    {% if article.image %}
+    <img src="{{ article.image.url }}" alt="{{ article.title }}" class="article-cover">
+    {% endif %}
+
+    <!-- описание -->
+    {% if article.description %}
+    <p class="card-description">
+        {{ article.description }}
+    </p>
+    {% endif %}
+
+    <!-- теги -->
+    {% if article.tags.exists %}
+    <div class="article-tags">
+        {% for tag in article.tags.all %}
+        <a href="{% url 'articles_by_tag' tag.id %}">
+            #{{ tag.name }}
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- текст статьи с форматированием -->
+    <div class="article-text">
+        {{ article.content|safe }}
+    </div>
+
+    <!-- действия -->
+    <div class="actions">
+
+        {% if user.is_authenticated %}
+
+        <form method="post" action="{% url 'toggle_like' article.id %}">
+            {% csrf_token %}
+            <button type="submit">
+                {% if user in article.likes.all %}
+                ♥ Убрать лайк
+                {% else %}
+                ♡ Нравится
+                {% endif %}
+                ({{ article.likes.count }})
+            </button>
+        </form>
+
+        <form method="post" action="{% url 'toggle_saved' article.id %}">
+            {% csrf_token %}
+            <button type="submit">
+                {% if user in article.saved_by.all %}
+                ★ Убрать из избранного
+                {% else %}
+                ☆ В избранное
+                {% endif %}
+            </button>
+        </form>
+
+        {% endif %}
+
+        {% if user.is_authenticated and article.author_id == user.id or user.is_staff %}
+
+        <a class="action-link" href="{% url 'edit_article' article.id %}">
+            Редактировать
+        </a>
+
+        <form method="post" action="{% url 'delete_article' article.id %}"
+            onsubmit="return confirm('Удалить эту статью?');">
+            {% csrf_token %}
+            <button class="danger" type="submit">
+                Удалить статью
+            </button>
+        </form>
+
+        {% endif %}
+
+    </div>
+
+    <!-- комментарии -->
+    <section class="comments">
+
+        <h2>Комментарии ({{ comments.count }})</h2>
+
+        {% if user.is_authenticated %}
+
+        <form method="post" action="{% url 'add_comment' article.id %}">
+            {% csrf_token %}
+
+            {{ comment_form.content.label_tag }}
+            {{ comment_form.content }}
+
+            {% if comment_form.content.errors %}
+            {{ comment_form.content.errors }}
+            {% endif %}
+
+            <button type="submit">
+                Отправить комментарий
+            </button>
+        </form>
+
+        {% else %}
+
+        <p>
+            <a href="{% url 'login' %}">Войди в аккаунт</a>,
+            чтобы оставить комментарий.
+        </p>
+
+        {% endif %}
+
+        {% for comment in comments %}
+
+        <div class="comment">
+
+            <strong>{{ comment.author.username }}</strong>
+
+            <p class="muted">
+                {{ comment.created_at|date:"d.m.Y H:i" }}
+            </p>
+
+            <p>{{ comment.content|linebreaksbr }}</p>
+
+            {% if comment.author == user or user.is_staff %}
+
+            <form method="post" action="{% url 'delete_comment' comment.id %}"
+                onsubmit="return confirm('Удалить комментарий?');">
+                {% csrf_token %}
+                <button class="danger" type="submit">
+                    Удалить комментарий
+                </button>
+            </form>
+
+            {% endif %}
+
+        </div>
+
+        {% empty %}
+
+        <p class="muted">
+            Пока нет комментариев. Будь первым!
+        </p>
+
+        {% endfor %}
+
+    </section>
+
+</section>
+
+{% endblock %}
